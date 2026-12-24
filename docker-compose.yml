@@ -5,6 +5,10 @@ services:
       POSTGRES_USER: rag
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag-local-password}
       POSTGRES_DB: rag
+    # Localhost only: lets host tools and integration tests reach the DB
+    # without exposing PostgreSQL to the LAN.
+    ports:
+      - "127.0.0.1:55432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
