@@ -23,7 +23,7 @@ services:
     volumes:
       - ollama-data:/root/.ollama
     # Pull models once after first start:
-    # docker compose exec ollama ollama pull llama3.2:3b
+    # docker compose exec ollama ollama pull qwen2:0.5b
     # docker compose exec ollama ollama pull nomic-embed-text
 
   api:

@@ -15,7 +15,11 @@ class Settings:
     jwt_expire_minutes: int = 60
     database_url: str = ""
     ollama_base_url: str = "http://localhost:11434"
-    ollama_chat_model: str = "llama3.2:3b"
+    # Lightest test models by default (weak laptops): qwen2:0.5b is
+    # about 352 MB, nomic-embed-text about 274 MB. Answer quality is
+    # limited at this size; set OLLAMA_CHAT_MODEL to a bigger model
+    # when the hardware allows.
+    ollama_chat_model: str = "qwen2:0.5b"
     ollama_embed_model: str = "nomic-embed-text"
     use_ollama: bool = False
     seed_demo: bool = True
@@ -48,11 +52,15 @@ def load_settings() -> Settings:
         jwt_expire_minutes=int(os.getenv("JWT_EXPIRE_MINUTES", "60")),
         database_url=os.getenv("DATABASE_URL", ""),
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-        ollama_chat_model=os.getenv("OLLAMA_CHAT_MODEL", "llama3.2:3b"),
+        ollama_chat_model=os.getenv("OLLAMA_CHAT_MODEL", "qwen2:0.5b"),
         ollama_embed_model=os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text"),
         use_ollama=os.getenv("USE_OLLAMA", "0") == "1",
         seed_demo=os.getenv("SEED_DEMO", "1") == "1",
         cors_origins=tuple(item.strip() for item in origins.split(",") if item.strip()),
         rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE", "60")),
         max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", "5")),
+        # Recalibrate per embedding model; see scripts/smoke_ollama.py.
+        similarity_threshold=float(
+            os.getenv("SIMILARITY_THRESHOLD", "0.30")
+        ),
     )
