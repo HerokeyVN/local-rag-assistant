@@ -39,7 +39,7 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <p>Trợ lý tra cứu tài liệu nội bộ chạy hoàn toàn trên máy local. Một câu chuyện duy nhất: <strong>hỏi tài liệu, trả lời kèm nguồn, chỉ thấy tài liệu phòng mình, không biết thì nói không biết.</strong> File này giải thích toàn bộ hệ thống Lâm vừa có trong <code>D:\Develop\Language\Python\LocalRagAssistant</code>.</p>
 
 <div class="grid">
-<div class="card"><div class="metric">21/21</div><p>test pass trên máy Lâm, gồm test cô lập phòng ban hai chiều.</p></div>
+<div class="card"><div class="metric">28+2</div><p>28 test pass, 2 test tích hợp pgvector thật pass riêng trên PostgreSQL thật, CI GitHub Actions xanh.</p></div>
 <div class="card"><div class="metric">25/25</div><p>câu trả lời đúng nguồn kỳ vọng trong bộ evaluation 30 câu.</p></div>
 <div class="card"><div class="metric">5/5</div><p>câu ngoài tài liệu và bẫy phân quyền bị từ chối đúng. Baseline trước khi chỉnh ngưỡng: 0/5.</p></div>
 </div>
@@ -103,15 +103,15 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <tr data-layer="Services"><td><code>app/services/answering.py</code></td><td>Services</td><td>Trái tim hệ thống: embed câu hỏi, truy xuất đã lọc quyền, ngưỡng từ chối, trả lời kèm trích nguồn.</td></tr>
 <tr data-layer="Services"><td><code>app/services/evaluation.py</code></td><td>Services</td><td>Chạy bộ 30 câu, đo tỉ lệ đúng nguồn và tỉ lệ từ chối đúng.</td></tr>
 <tr data-layer="Services"><td><code>app/services/seed.py</code></td><td>Services</td><td>Tạo 3 tài khoản demo và nạp tài liệu mẫu 2 phòng ban khi khởi động lần đầu.</td></tr>
-<tr data-layer="Adapters"><td><code>app/adapters/memory_repository.py</code></td><td>Adapters</td><td>Lưu trữ trong RAM cho test và demo offline. Lọc phòng ban trước khi chấm điểm cosine.</td></tr>
-<tr data-layer="Adapters"><td><code>app/adapters/postgres_repository.py</code></td><td>Adapters</td><td>PostgreSQL + pgvector. WHERE department trước ORDER BY vector và LIMIT, chỉ mục HNSW.</td></tr>
+<tr data-layer="Adapters"><td><code>app/adapters/memory_repository.py</code></td><td>Adapters</td><td>Lưu trữ trong RAM cho test và demo offline. Lọc phòng ban trước khi chấm điểm, xếp hạng lai BM25 + cosine, xóa tài liệu kèm chunk.</td></tr>
+<tr data-layer="Adapters"><td><code>app/adapters/postgres_repository.py</code></td><td>Adapters</td><td>PostgreSQL + pgvector. WHERE department trước ORDER BY vector và LIMIT, lấy pool ứng viên rộng rồi xếp hạng lai, chỉ mục HNSW, xóa cascade chunk.</td></tr>
 <tr data-layer="Adapters"><td><code>app/adapters/embedders.py</code></td><td>Adapters</td><td>Ollama embedding khi có, hashing embedder deterministic khi offline, lớp fallback tự chuyển.</td></tr>
 <tr data-layer="Adapters"><td><code>app/adapters/chat_models.py</code></td><td>Adapters</td><td>Ollama chat với prompt chỉ chứa chunk được phép xem, extractive fallback trích câu kèm nguồn.</td></tr>
-<tr data-layer="API"><td><code>app/api/routes.py</code></td><td>API</td><td>Route health, login, me, upload, list documents, chat. Handler mỏng, gọi service.</td></tr>
+<tr data-layer="API"><td><code>app/api/routes.py</code></td><td>API</td><td>Route health, login, me, upload, list documents, delete document, chat. Handler mỏng, gọi service.</td></tr>
 <tr data-layer="API"><td><code>app/api/schemas.py</code></td><td>API</td><td>Schema Pydantic, cấm field lạ, response không lộ password hash.</td></tr>
 <tr data-layer="API"><td><code>app/api/dependencies.py</code></td><td>API</td><td>Lấy user hiện tại từ Bearer token cho mọi route cần đăng nhập.</td></tr>
 <tr data-layer="API"><td><code>app/api/rate_limit.py</code></td><td>API</td><td>Giới hạn tần suất theo IP trong 1 phút, chống spam cơ bản.</td></tr>
-<tr data-layer="UI"><td><code>app/static/index.html</code></td><td>UI</td><td>Giao diện tối thiểu: đăng nhập, nạp tài liệu, hỏi, xem câu trả lời và chip nguồn.</td></tr>
+<tr data-layer="UI"><td><code>app/static/index.html</code></td><td>UI</td><td>Giao diện tối thiểu: đăng nhập, nạp tài liệu, danh sách tài liệu theo quyền, nút xóa, hỏi, xem câu trả lời và chip nguồn.</td></tr>
 <tr data-layer="Hạ tầng"><td><code>db/init.sql</code></td><td>Hạ tầng</td><td>Schema users, documents, chunks vector(768), index phòng ban và HNSW.</td></tr>
 <tr data-layer="Hạ tầng"><td><code>docker-compose.yml</code></td><td>Hạ tầng</td><td>Ba dịch vụ api, postgres pgvector, ollama, healthcheck và volume dữ liệu.</td></tr>
 <tr data-layer="Hạ tầng"><td><code>Dockerfile</code></td><td>Hạ tầng</td><td>Ảnh Python 3.12 slim, chạy user thường, uvicorn không reload.</td></tr>
@@ -129,6 +129,13 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <tr data-layer="Tests"><td><code>tests/test_chunking_ingestion.py</code></td><td>Tests</td><td>Chunking, parse Markdown, chống path traversal, từ chối file lạ và PDF trống.</td></tr>
 <tr data-layer="Tests"><td><code>tests/test_auth.py</code></td><td>Tests</td><td>Hash mật khẩu, JWT claim, sai secret, token bị sửa, token hết hạn.</td></tr>
 <tr data-layer="Tests"><td><code>tests/test_permissions_and_answering.py</code></td><td>Tests</td><td>Quan trọng nhất: cô lập phòng ban hai chiều, từ chối ngoài tài liệu, upload chéo phòng bị chặn.</td></tr>
+<tr data-layer="Services"><td><code>app/services/ranking.py</code></td><td>Services</td><td>Xếp hạng lai: BM25 từ khóa cộng cosine vector. BM25 chỉ tính trên tập đã lọc quyền, điểm cosine giữ nguyên làm cổng từ chối.</td></tr>
+<tr data-layer="Services"><td><code>app/services/documents.py</code></td><td>Services</td><td>Luật quản lý tài liệu: liệt kê theo quyền, xóa chỉ khi admin hoặc thuộc phòng ban của tài liệu.</td></tr>
+<tr data-layer="Tests"><td><code>tests/test_hybrid_ranking.py</code></td><td>Tests</td><td>BM25 thắng đúng thuật ngữ, xếp hạng lai không thổi phồng điểm cosine, cô lập phòng ban khi xếp hạng.</td></tr>
+<tr data-layer="Tests"><td><code>tests/test_documents_api.py</code></td><td>Tests</td><td>Liệt kê theo phòng, xóa tài liệu phòng mình, xóa chéo phòng bị 403, admin xóa mọi phòng, thiếu tài liệu 404.</td></tr>
+<tr data-layer="Tests"><td><code>tests/test_postgres_integration.py</code></td><td>Tests</td><td>Test trên PostgreSQL + pgvector thật khi có TEST_DATABASE_URL: lọc quyền trong SQL, seed, liệt kê theo phòng. Không có DB thì skip.</td></tr>
+<tr data-layer="Vận hành"><td><code>scripts/smoke_ollama.py</code></td><td>Vận hành</td><td>Smoke test Ollama thật với model nhẹ nhất: seed embedding thật, in điểm cosine 3 loại câu hỏi để hiệu chỉnh ngưỡng, đo thời gian trả lời.</td></tr>
+<tr data-layer="Hạ tầng"><td><code>.github/workflows/ci.yml</code></td><td>Hạ tầng</td><td>CI GitHub Actions: pytest và evaluation trên Python 3.12 mỗi lần push hoặc pull request.</td></tr>
 <tr data-layer="Tài liệu"><td><code>README.md</code></td><td>Tài liệu</td><td>Tài liệu repo tiếng Anh: kiến trúc, cách chạy, số đo thật, giới hạn thật.</td></tr>
 <tr data-layer="Tài liệu"><td><code>docs/explained.html</code></td><td>Tài liệu</td><td>Chính file này: hướng dẫn trực quan có animation cho Lâm.</td></tr></tbody></table></div>
 
@@ -136,13 +143,16 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <div class="grid">
 <div class="card good"><h3>Lọc quyền trong truy vấn</h3><p>SQL chạy <code>WHERE department = ANY(...)</code> trước <code>ORDER BY embedding &lt;=&gt;</code> và <code>LIMIT</code>. Lọc sau top-k có hai lỗi: chunk phòng khác chiếm chỗ khiến user nhận ít kết quả oan, và thứ hạng hay số lượng vẫn lộ thông tin về tài liệu không được xem. Lọc trong truy vấn thì chunk cấm không tồn tại trong mắt hệ thống.</p></div>
 <div class="card"><h3>Chunking theo mục</h3><p>Cắt theo tiêu đề trước để mỗi chunk là một ý trọn và trích nguồn đúng mục. Mục dài mới cắt theo 700 ký tự, chồng lấn 120 để câu ở biên không mất ngữ cảnh. Chunk quá to làm loãng vector, quá nhỏ làm mất ý.</p></div>
-<div class="card warn"><h3>Embedding và fallback</h3><p>Hashing embedder chỉ đo trùng từ, không hiểu nghĩa: hỏi khác từ vựng là hụt. Nó tồn tại để demo, test, evaluation chạy offline không tải model. Ollama với nomic-embed-text mới là đường thật, và đổi model thì phải đo lại ngưỡng.</p></div>
+<div class="card warn"><h3>Embedding và fallback</h3><p>Hashing embedder chỉ đo trùng từ, không hiểu nghĩa: hỏi khác từ vựng là hụt. Nó tồn tại để demo, test, evaluation chạy offline không tải model. Đường thật đã chạy: nomic-embed-text 274 MB, seed 24 chunk trong 5,7 giây trên máy Lâm.</p></div>
+<div class="card good"><h3>Xếp hạng lai BM25 + vector</h3><p>Điểm xếp hạng = 0,65 nhân cosine + 0,35 nhân BM25 đã chuẩn hóa. BM25 cứu các thuật ngữ chính xác như mã lỗi P1 mà embedding hay xếp thấp. Quan trọng: BM25 chỉ đổi thứ tự, điểm cosine giữ nguyên làm cổng từ chối, và thống kê BM25 chỉ tính trên chunk được phép xem nên không lộ tài liệu phòng khác qua tần suất từ.</p></div>
+<div class="card"><h3>Xóa tài liệu theo quyền</h3><p>User chỉ xóa được tài liệu phòng mình, admin xóa mọi phòng, xóa chéo phòng trả 403 và tài liệu còn nguyên. Luật nằm ở service layer nên mọi đường gọi đều bị kiểm tra, chunk bị xóa cùng tài liệu, phía PostgreSQL là ON DELETE CASCADE.</p></div>
+<div class="card warn"><h3>Model nhẹ nhất cho máy yếu</h3><p>Mặc định qwen2:0.5b khoảng 352 MB cho chat và nomic-embed-text khoảng 274 MB cho embedding, chỉ để test trên máy yếu. Một câu trả lời kèm nguồn mất 4,7 giây trên IdeaPad của Lâm, nhưng model 0.5B vẫn bịa thêm tên người không có trong tài liệu dù ý chính đúng 12 ngày phép. Máy mạnh hơn thì đổi OLLAMA_CHAT_MODEL sang model lớn hơn qua env.</p></div>
 <div class="card good"><h3>Ngưỡng từ chối 0.30</h3><p>Đo thật trên 30 câu: câu trả lời được điểm từ 0.359, câu phải từ chối tối đa 0.224. Ngưỡng 0.30 nằm giữa hai vùng. Trước khi chỉnh, ngưỡng 0.08 khiến hệ thống trả lời bừa 5/5 câu bẫy.</p></div>
 <div class="card"><h3>Trích nguồn bắt buộc</h3><p>Mỗi câu trả lời kèm file, mục và điểm tương đồng. Prompt Ollama chỉ chứa chunk đã lọc quyền, nên model không thể lộ tài liệu phòng khác dù bị dụ hỏi khéo.</p></div>
 <div class="card"><h3>JWT mang quyền</h3><p>Token chứa role và departments, ký HS256, hết hạn 60 phút. Server vẫn tra user trong kho dữ liệu mỗi request, token bị sửa hay hết hạn đều bị chặn. Mật khẩu hash PBKDF2 210.000 vòng, không bao giờ trả hash ra API.</p></div>
 <div class="card"><h3>pgvector và HNSW</h3><p>Vector 768 chiều lưu cùng bảng với metadata và phòng ban, một truy vấn làm cả lọc quyền lẫn tìm gần nhất. Index HNSW tăng tốc khi dữ liệu lớn, index phòng ban hỗ trợ điều kiện lọc.</p></div>
 <div class="card"><h3>Evaluation đo gì</h3><p>Hai số: đúng nguồn trên câu trả lời được, và từ chối đúng trên câu bẫy. Chỉ đo số thứ nhất thì hệ thống trả lời bừa vẫn đẹp. Bộ câu cố định giúp mọi lần chỉnh chunk hay ngưỡng đều so được trước sau.</p></div>
-<div class="card warn"><h3>Giới hạn thật của bản này</h3><p>Docker Compose và Ollama đã nối dây và rà soát nhưng chưa chạy end-to-end trong đợt dựng này. Đường đã kiểm chứng thật: demo offline, 21 test, evaluation 30 câu trên máy Lâm. Rate limit trong RAM chỉ hợp một node. Chưa có OCR cho PDF scan, chưa có rerank.</p></div>
+<div class="card warn"><h3>Giới hạn thật của bản này</h3><p>Đã kiểm chứng thật trên máy Lâm: PostgreSQL + pgvector qua Docker, backup rồi restore đủ 24 chunk, Ollama model nhẹ, 28 test + 2 test DB thật, CI xanh. Chưa kiểm chứng: build và chạy container api với ollama trong Compose. Ngưỡng từ chối là điểm yếu thật của đường embedding thật, xem mục số đo. Rate limit trong RAM chỉ hợp một node, chưa có OCR cho PDF scan.</p></div>
 </div>
 
 <h2>6. Chạy thử</h2>
@@ -151,6 +161,7 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <p><code>.venv\Scripts\uvicorn app.main:app --port 8000</code> trên Windows, hoặc <code>.venv/bin/uvicorn app.main:app --port 8000</code> trên Ubuntu.</p>
 <p>Mở <code>http://localhost:8000</code>, đăng nhập <code>hr.user / hr12345</code>, hỏi về nghỉ phép năm để thấy trích nguồn, rồi hỏi về sự cố P1 để thấy bị từ chối vì đó là tài liệu engineering. Tài khoản khác: <code>admin / admin123</code>, <code>eng.user / eng12345</code>.</p>
 <p>Chạy test: <code>.venv/bin/python -m pytest -q</code>. Chạy đo: <code>.venv/bin/python scripts/run_evaluation.py --compare</code>.</p>
+<p>Chạy Ollama thật model nhẹ nhất: <code>ollama pull qwen2:0.5b</code>, <code>ollama pull nomic-embed-text</code>, rồi <code>.venv/bin/python scripts/smoke_ollama.py</code>. Dùng embedding thật thì đặt <code>SIMILARITY_THRESHOLD=0.70</code>, lý do ở mục số đo.</p>
 </div>
 
 <h2>7. Số đo thật</h2>
@@ -159,7 +170,12 @@ svg{width:100%;height:auto}.flowline{stroke:var(--accent);stroke-width:2;fill:no
 <tbody>
 <tr><td>Baseline: chunk 1200, không overlap, top-k 2, ngưỡng 0.08</td><td>25/25</td><td>0/5</td></tr>
 <tr><td>Đã chỉnh: chunk 700, overlap 120, top-k 4, ngưỡng 0.30</td><td>25/25</td><td>5/5</td></tr>
+<tr><td>Thêm xếp hạng lai BM25 + vector, cùng cấu hình đã chỉnh</td><td>25/25</td><td>5/5</td></tr>
+<tr><td>Embedding thật nomic-embed-text, ngưỡng 0.30</td><td>25/25</td><td>0/5</td></tr>
+<tr><td>Embedding thật nomic-embed-text, ngưỡng 0.70</td><td>25/25</td><td>2/5</td></tr>
+<tr><td>Embedding thật nomic-embed-text, ngưỡng 0.75</td><td>23/25</td><td>3/5</td></tr>
 </tbody></table>
+<p>Bài học đo được thứ hai: điểm cosine của embedding thật dồn hết vào vùng cao, câu trả lời được 0,820, câu bẫy phân quyền 0,684, câu ngoài tài liệu 0,769. Một ngưỡng duy nhất không tách sạch được, nên ngưỡng 0,30 của hashing embedder đem sang model thật là hệ thống trả lời bừa 5/5 câu bẫy. Đổi model là phải đo lại ngưỡng, và từ chối vẫn là điểm yếu cần cải tiến tiếp, ví dụ thêm cổng từ khóa.</p>
 <p>Bài học đo được: chất lượng RAG không chỉ nằm ở việc tìm đúng, mà ở việc biết từ chối. Một con số ngưỡng chỉnh bằng dữ liệu thay đổi toàn bộ độ tin cậy.</p></div>
 </main>
 <script>
