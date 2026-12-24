@@ -20,6 +20,9 @@
     padding: 2px 10px; margin: 4px 4px 0 0; font-size: 12px; }
   .muted { color: #94a3b8; font-size: 13px; }
   .refused { color: #fbbf24; }
+  .doc { display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; padding: 10px 0; border-bottom: 1px solid #334155; }
+  .doc button { margin-top: 0; background: #b91c1c; padding: 6px 12px; }
 </style>
 </head>
 <body>
@@ -52,6 +55,13 @@
   </section>
 
   <section class="card">
+    <h2>Tài liệu bạn được phép xem</h2>
+    <button id="refreshDocsBtn">Tải danh sách</button>
+    <div id="documentList" style="margin-top:10px"></div>
+    <p id="documentsStatus" class="muted"></p>
+  </section>
+
+  <section class="card">
     <h2>Hỏi tài liệu</h2>
     <label>Câu hỏi</label>
     <textarea id="question" rows="3">Nhân viên được nghỉ phép năm bao nhiêu ngày?</textarea>
@@ -80,6 +90,7 @@ $("loginBtn").onclick = async () => {
     token = data.access_token;
     $("loginStatus").textContent = "Đã đăng nhập: " + data.username +
       " (" + data.role + ", phòng: " + data.departments.join(", ") + ")";
+    await loadDocuments();
   } catch (error) {
     $("loginStatus").textContent = "Lỗi: " + error.message;
   }
@@ -99,10 +110,54 @@ $("uploadBtn").onclick = async () => {
       body: form
     });
     $("uploadStatus").textContent = "Đã nạp " + data.filename + " vào phòng " + data.department;
+    await loadDocuments();
   } catch (error) {
     $("uploadStatus").textContent = "Lỗi: " + error.message;
   }
 };
+
+async function loadDocuments() {
+  if (!token) { $("documentsStatus").textContent = "Đăng nhập trước đã."; return; }
+  try {
+    const documents = await callApi("/api/documents", {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    const box = $("documentList");
+    box.innerHTML = "";
+    documents.forEach((documentItem) => {
+      const row = document.createElement("div");
+      row.className = "doc";
+      const label = document.createElement("span");
+      label.textContent = documentItem.filename +
+        " (" + documentItem.department + ", chủ: " + documentItem.owner + ")";
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Xóa";
+      deleteButton.onclick = async () => {
+        if (!confirm("Xóa tài liệu " + documentItem.filename + "?")) return;
+        try {
+          await callApi("/api/documents/" + documentItem.id, {
+            method: "DELETE",
+            headers: {"Authorization": "Bearer " + token}
+          });
+          $("documentsStatus").textContent =
+            "Đã xóa " + documentItem.filename;
+          await loadDocuments();
+        } catch (error) {
+          $("documentsStatus").textContent = "Lỗi: " + error.message;
+        }
+      };
+      row.appendChild(label);
+      row.appendChild(deleteButton);
+      box.appendChild(row);
+    });
+    $("documentsStatus").textContent =
+      documents.length + " tài liệu trong quyền của bạn.";
+  } catch (error) {
+    $("documentsStatus").textContent = "Lỗi: " + error.message;
+  }
+}
+
+$("refreshDocsBtn").onclick = loadDocuments;
 
 $("askBtn").onclick = async () => {
   if (!token) { $("result").textContent = "Đăng nhập trước đã."; return; }

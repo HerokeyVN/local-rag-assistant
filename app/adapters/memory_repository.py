@@ -45,6 +45,19 @@ class MemoryRepository:
             if is_admin or document.department in departments
         ]
 
+    def get_document(self, document_id: str):
+        return self.documents.get(document_id)
+
+    def delete_document(self, document_id: str) -> bool:
+        if document_id not in self.documents:
+            return False
+        del self.documents[document_id]
+        self.chunks = [
+            chunk for chunk in self.chunks
+            if chunk.document_id != document_id
+        ]
+        return True
+
     def search(self, query_embedding, departments, is_admin, top_k,
                query_text="", vector_weight=0.65,
                keyword_weight=0.35) -> list:

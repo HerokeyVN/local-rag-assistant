@@ -16,6 +16,12 @@ class Repository(Protocol):
 
     def list_documents(self, departments: list, is_admin: bool) -> list: ...
 
+    def get_document(self, document_id: str): ...
+
+    def delete_document(self, document_id: str) -> bool:
+        """Delete a document and its chunks. False when not found."""
+        ...
+
     def search(self, query_embedding: list, departments: list,
                is_admin: bool, top_k: int, query_text: str = "",
                vector_weight: float = 0.65,

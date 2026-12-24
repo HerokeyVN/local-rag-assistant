@@ -17,5 +17,9 @@ class ValidationError(DomainError):
     status_code = 422
 
 
+class NotFoundError(DomainError):
+    status_code = 404
+
+
 class ModelUnavailableError(DomainError):
     status_code = 503

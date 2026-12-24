@@ -11,6 +11,9 @@ from app.api.schemas import (
 )
 from app.domain.errors import AuthorizationError, DomainError
 from app.services.answering import answer_question
+from app.services.documents import (
+    delete_document_for_user, list_documents_for_user,
+)
 from app.services.auth import create_token, verify_password
 from app.services.ingestion import ingest
 
@@ -81,14 +84,28 @@ async def upload_document(request: Request, department: str = Form(...),
 
 @router.get("/documents", response_model=list)
 def list_documents(request: Request, user=Depends(get_current_user)):
-    documents = request.app.state.repository.list_documents(
-        user.departments, user.role == "admin"
-    )
+    documents = list_documents_for_user(request.app.state.repository, user)
     return [
         DocumentOut(id=document.id, filename=document.filename,
                     department=document.department, owner=document.owner)
         for document in documents
     ]
+
+
+@router.delete("/documents/{document_id}")
+def delete_document(document_id: str, request: Request,
+                    user=Depends(get_current_user)):
+    request.app.state.rate_limiter.check(request)
+    try:
+        document = delete_document_for_user(
+            request.app.state.repository, user, document_id
+        )
+    except DomainError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc))
+    logger.info("document deleted file=%s department=%s by=%s",
+                document.filename, document.department, user.username)
+    return {"deleted": True, "id": document.id,
+            "filename": document.filename}
 
 
 @router.post("/chat", response_model=ChatResponse)

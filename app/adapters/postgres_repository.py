@@ -117,6 +117,27 @@ class PostgresRepository:
             for row in rows
         ]
 
+    def get_document(self, document_id: str):
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT id, filename, department, owner FROM documents"
+                " WHERE id = %s",
+                (document_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return Document(id=str(row[0]), filename=row[1],
+                        department=row[2], owner=row[3])
+
+    def delete_document(self, document_id: str) -> bool:
+        # chunks.document_id is ON DELETE CASCADE, so one statement
+        # removes the document and every chunk it produced.
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "DELETE FROM documents WHERE id = %s", (document_id,)
+            )
+        return cursor.rowcount > 0
+
     def search(self, query_embedding, departments, is_admin, top_k,
                query_text="", vector_weight=0.65,
                keyword_weight=0.35) -> list:
