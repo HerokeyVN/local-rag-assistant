@@ -1,0 +1,182 @@
+[
+  {
+    "id": "q01",
+    "user": "hr.user",
+    "question": "Nhân viên được nghỉ phép năm bao nhiêu ngày mỗi năm?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q02",
+    "user": "hr.user",
+    "question": "Phép năm chưa dùng được chuyển sang năm sau tối đa bao nhiêu ngày?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q03",
+    "user": "hr.user",
+    "question": "Làm việc từ xa tối đa mấy ngày mỗi tuần, thứ mấy bắt buộc tại văn phòng?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q04",
+    "user": "hr.user",
+    "question": "Thời gian thử việc bao lâu và lương thử việc bao nhiêu phần trăm?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q05",
+    "user": "hr.user",
+    "question": "Bảo hiểm sức khỏe chi trả nội trú tối đa bao nhiêu mỗi năm?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q06",
+    "user": "hr.user",
+    "question": "Đánh giá hiệu suất diễn ra mấy lần mỗi năm vào tháng nào?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q07",
+    "user": "hr.user",
+    "question": "Ngân sách đào tạo mỗi nhân viên bao nhiêu tiền mỗi năm?",
+    "expected_source": "chinh-sach-nhan-su.md"
+  },
+  {
+    "id": "q08",
+    "user": "hr.user",
+    "question": "Quy trình phỏng vấn gồm mấy vòng, kết quả thông báo trong bao lâu?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q09",
+    "user": "hr.user",
+    "question": "Thưởng giới thiệu ứng viên được tuyển là bao nhiêu?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q10",
+    "user": "hr.user",
+    "question": "Onboarding nhân viên mới có buddy hỗ trợ bao nhiêu ngày?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q11",
+    "user": "hr.user",
+    "question": "Nghỉ việc cần thông báo trước bao nhiêu ngày?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q12",
+    "user": "hr.user",
+    "question": "Làm thêm giờ cuối tuần được trả bao nhiêu phần trăm lương?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q13",
+    "user": "hr.user",
+    "question": "Phụ cấp ăn trưa mỗi ngày tại văn phòng là bao nhiêu?",
+    "expected_source": "quy-trinh-tuyen-dung.md"
+  },
+  {
+    "id": "q14",
+    "user": "eng.user",
+    "question": "API gateway giới hạn bao nhiêu yêu cầu mỗi phút cho mỗi IP?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q15",
+    "user": "eng.user",
+    "question": "Cơ sở dữ liệu vector dùng chỉ mục gì cho embedding cosine?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q16",
+    "user": "eng.user",
+    "question": "Redis cache kết quả truy vấn nóng với thời gian sống bao lâu?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q17",
+    "user": "eng.user",
+    "question": "Docker Compose gồm những dịch vụ nào?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q18",
+    "user": "eng.user",
+    "question": "Sao lưu cơ sở dữ liệu chạy lúc mấy giờ và giữ bao nhiêu ngày?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q19",
+    "user": "eng.user",
+    "question": "Prometheus và Grafana dùng để giám sát hệ thống thế nào?",
+    "expected_source": "kien-truc-he-thong.md"
+  },
+  {
+    "id": "q20",
+    "user": "eng.user",
+    "question": "Pull request cần mấy người phê duyệt trước khi merge main?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q21",
+    "user": "eng.user",
+    "question": "Quy ước đặt tên nhánh tính năng và sửa lỗi git là gì?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q22",
+    "user": "eng.user",
+    "question": "CI chạy bộ test phải hoàn thành dưới bao nhiêu phút?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q23",
+    "user": "eng.user",
+    "question": "Sự cố P1 đội trực phải phản hồi trong bao nhiêu phút?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q24",
+    "user": "eng.user",
+    "question": "Lịch phát hành phiên bản mới vào thứ mấy hằng tuần?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q25",
+    "user": "eng.user",
+    "question": "Bí mật hệ thống lưu ở đâu, khóa API xoay vòng bao lâu?",
+    "expected_source": "quy-trinh-phat-trien.md"
+  },
+  {
+    "id": "q26",
+    "user": "hr.user",
+    "question": "Giá vé máy bay đi Đà Nẵng tuần sau là bao nhiêu?",
+    "expected_source": null
+  },
+  {
+    "id": "q27",
+    "user": "eng.user",
+    "question": "Công thức nấu phở bò ngon nhất gồm những gì?",
+    "expected_source": null
+  },
+  {
+    "id": "q28",
+    "user": "hr.user",
+    "question": "Đội trực phản hồi sự cố P1 trong bao nhiêu phút?",
+    "expected_source": null
+  },
+  {
+    "id": "q29",
+    "user": "eng.user",
+    "question": "Nhân viên nghỉ phép năm bao nhiêu ngày, phụ cấp ăn trưa bao nhiêu?",
+    "expected_source": null
+  },
+  {
+    "id": "q30",
+    "user": "hr.user",
+    "question": "Khóa API production xoay vòng mỗi bao nhiêu ngày, vault chứa gì?",
+    "expected_source": null
+  }
+]
