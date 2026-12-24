@@ -40,12 +40,6 @@
     background: var(--bg);
   }
   .login-card { width: 100%; max-width: 400px; text-align: center; }
-  .logo-mark {
-    width: 52px; height: 52px; margin: 0 auto 18px;
-    border-radius: 50%; background: var(--accent); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; font-weight: 700;
-  }
   .login-card h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; letter-spacing: -.01em; }
   .login-card .sub { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 28px; }
   .login-card label {
@@ -82,11 +76,6 @@
     z-index: 40;
   }
   .side-top { padding: 4px 6px 10px; display: flex; align-items: center; gap: 8px; }
-  .side-logo {
-    width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
-    flex: 0 0 auto;
-  }
   .side-top .app-name { font-weight: 600; font-size: 15px; }
   .side-btn {
     width: 100%; display: flex; align-items: center; gap: 10px;
@@ -154,11 +143,6 @@
   }
   #menuBtn:hover { background: var(--hover); }
   #mainHeader .title { font-size: 16px; font-weight: 600; }
-  #modeBadge {
-    font-size: 12px; color: var(--muted);
-    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
-    white-space: nowrap;
-  }
   #chatScroll { flex: 1; overflow-y: auto; min-height: 0; }
   .column { max-width: 768px; margin: 0 auto; padding: 0 20px; }
 
@@ -331,7 +315,6 @@
     #emptyState h2 { font-size: 25px; }
     .suggestions { grid-template-columns: 1fr; }
     .msg.user .bubble { max-width: 88%; }
-    #modeBadge { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -343,7 +326,6 @@
 <!-- Dang nhap -->
 <section id="loginView">
   <div class="login-card">
-    <div class="logo-mark">R</div>
     <h1>Local RAG Assistant</h1>
     <p class="sub">Tra cứu tài liệu nội bộ chạy hoàn toàn trên máy local. Câu trả lời luôn kèm nguồn, quyền truy cập lọc theo phòng ban ngay trong truy vấn.</p>
     <label for="username">Tên đăng nhập</label>
@@ -366,7 +348,6 @@
   <div id="sideOverlay"></div>
   <aside id="sidebar">
     <div class="side-top">
-      <div class="side-logo">R</div>
       <span class="app-name">Local RAG Assistant</span>
     </div>
     <button class="side-btn" id="newChatBtn" type="button">
@@ -397,7 +378,6 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <span class="title">Local RAG Assistant</span>
-      <span id="modeBadge">đang kiểm tra chế độ</span>
     </header>
 
     <div id="chatScroll">
@@ -575,20 +555,8 @@ function enterApp() {
   activeChatId = null;
   renderChatList();
   renderMessages();
-  loadHealth();
   $("question").focus();
 }
-async function loadHealth() {
-  try {
-    const data = await callApi("/api/health", {});
-    const mode = data.embedder && data.embedder.indexOf("ollama") >= 0
-      ? "Ollama local" : "Demo nhẹ trên máy local";
-    $("modeBadge").textContent = mode + " · " + data.chunks + " đoạn văn";
-  } catch (e) {
-    $("modeBadge").textContent = "không rõ chế độ";
-  }
-}
-
 /* ---------- Danh sach doan chat ---------- */
 function renderChatList() {
   const list = $("chatList");
@@ -762,7 +730,6 @@ async function ask(text) {
     saveChats();
     renderMessages();
     updateSendState();
-    loadHealth();
   }
 }
 
@@ -800,7 +767,6 @@ async function upload() {
     $("uploadStatus").textContent = "Đã nạp " + data.filename + " vào phòng " + data.department + ".";
     $("file").value = "";
     toast("Đã nạp " + data.filename);
-    loadHealth();
     if ($("docsDrawer").classList.contains("open")) loadDocuments();
   } catch (error) {
     $("uploadStatus").textContent = "Lỗi: " + error.message;
@@ -849,7 +815,6 @@ async function loadDocuments() {
           });
           toast("Đã xóa " + doc.filename);
           await loadDocuments();
-          loadHealth();
         } catch (error) {
           $("documentsStatus").textContent = "Lỗi: " + error.message;
           del.disabled = false;
