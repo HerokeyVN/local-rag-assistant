@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local RAG Assistant</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  label { display: block; font-size: 13px; color: #94a3b8; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px;
+    border: 1px solid #475569; background: #0f172a; color: #e2e8f0; }
+  button { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 8px;
+    background: #2563eb; color: white; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .5; }
+  .answer { white-space: pre-wrap; line-height: 1.6; }
+  .citation { display: inline-block; background: #164e63; border-radius: 999px;
+    padding: 2px 10px; margin: 4px 4px 0 0; font-size: 12px; }
+  .muted { color: #94a3b8; font-size: 13px; }
+  .refused { color: #fbbf24; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Local RAG Assistant</h1>
+  <p class="muted">Tra cứu tài liệu nội bộ chạy hoàn toàn trên máy local. Câu trả lời luôn kèm nguồn, quyền truy cập lọc theo phòng ban ngay trong truy vấn.</p>
+
+  <section class="card" id="loginCard">
+    <h2>Đăng nhập</h2>
+    <label>Tên đăng nhập</label>
+    <input id="username" value="hr.user" autocomplete="username">
+    <label>Mật khẩu</label>
+    <input id="password" type="password" value="hr12345" autocomplete="current-password">
+    <button id="loginBtn">Đăng nhập</button>
+    <p class="muted">Demo: admin/admin123, hr.user/hr12345, eng.user/eng12345</p>
+    <p id="loginStatus" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Nạp tài liệu</h2>
+    <label>Phòng ban</label>
+    <select id="department">
+      <option value="hr">hr</option>
+      <option value="engineering">engineering</option>
+    </select>
+    <label>File Markdown hoặc PDF</label>
+    <input id="file" type="file" accept=".md,.markdown,.txt,.pdf">
+    <button id="uploadBtn">Nạp tài liệu</button>
+    <p id="uploadStatus" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Hỏi tài liệu</h2>
+    <label>Câu hỏi</label>
+    <textarea id="question" rows="3">Nhân viên được nghỉ phép năm bao nhiêu ngày?</textarea>
+    <button id="askBtn">Hỏi</button>
+    <div id="result" style="margin-top:14px"></div>
+  </section>
+</main>
+<script>
+let token = "";
+const $ = (id) => document.getElementById(id);
+
+async function callApi(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || ("HTTP " + response.status));
+  return data;
+}
+
+$("loginBtn").onclick = async () => {
+  try {
+    const data = await callApi("/api/auth/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({username: $("username").value, password: $("password").value})
+    });
+    token = data.access_token;
+    $("loginStatus").textContent = "Đã đăng nhập: " + data.username +
+      " (" + data.role + ", phòng: " + data.departments.join(", ") + ")";
+  } catch (error) {
+    $("loginStatus").textContent = "Lỗi: " + error.message;
+  }
+};
+
+$("uploadBtn").onclick = async () => {
+  if (!token) { $("uploadStatus").textContent = "Đăng nhập trước đã."; return; }
+  const file = $("file").files[0];
+  if (!file) { $("uploadStatus").textContent = "Chưa chọn file."; return; }
+  const form = new FormData();
+  form.append("department", $("department").value);
+  form.append("file", file);
+  try {
+    const data = await callApi("/api/documents", {
+      method: "POST",
+      headers: {"Authorization": "Bearer " + token},
+      body: form
+    });
+    $("uploadStatus").textContent = "Đã nạp " + data.filename + " vào phòng " + data.department;
+  } catch (error) {
+    $("uploadStatus").textContent = "Lỗi: " + error.message;
+  }
+};
+
+$("askBtn").onclick = async () => {
+  if (!token) { $("result").textContent = "Đăng nhập trước đã."; return; }
+  $("askBtn").disabled = true;
+  try {
+    const data = await callApi("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + token},
+      body: JSON.stringify({question: $("question").value})
+    });
+    const box = $("result");
+    box.innerHTML = "";
+    const answer = document.createElement("div");
+    answer.className = "answer" + (data.refused ? " refused" : "");
+    answer.textContent = data.answer;
+    box.appendChild(answer);
+    data.citations.forEach((citation) => {
+      const chip = document.createElement("span");
+      chip.className = "citation";
+      chip.textContent = citation.filename + " - " + citation.section +
+        " (" + citation.score + ")";
+      box.appendChild(chip);
+    });
+    const meta = document.createElement("p");
+    meta.className = "muted";
+    meta.textContent = "Engine: " + data.engine;
+    box.appendChild(meta);
+  } catch (error) {
+    $("result").textContent = "Lỗi: " + error.message;
+  } finally {
+    $("askBtn").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
