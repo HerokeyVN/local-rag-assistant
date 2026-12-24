@@ -48,7 +48,8 @@ class Chunk:
 @dataclass
 class RetrievedChunk:
     chunk: Chunk
-    score: float
+    score: float  # cosine similarity; the refusal threshold reads this
+    rank_score: float = 0.0  # hybrid ordering score, set during search
 
 
 @dataclass

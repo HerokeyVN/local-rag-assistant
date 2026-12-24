@@ -25,6 +25,9 @@ def answer_question(repository, embedder, chat_model, fallback_chat,
         departments=user.departments,
         is_admin=user.role == "admin",
         top_k=settings.retrieval_top_k,
+        query_text=question,
+        vector_weight=settings.hybrid_vector_weight,
+        keyword_weight=settings.hybrid_keyword_weight,
     )
     relevant = [
         item for item in retrieved

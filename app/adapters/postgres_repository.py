@@ -7,6 +7,7 @@ ranks or returns a chunk the user may not read. psycopg is used directly
 """
 
 from app.domain.models import Chunk, Document, RetrievedChunk, User
+from app.services.ranking import hybrid_rank
 
 SCHEMA_SQL = """
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -116,15 +117,20 @@ class PostgresRepository:
             for row in rows
         ]
 
-    def search(self, query_embedding, departments, is_admin, top_k) -> list:
+    def search(self, query_embedding, departments, is_admin, top_k,
+               query_text="", vector_weight=0.65,
+               keyword_weight=0.35) -> list:
         vector = _vector_literal(query_embedding)
+        # Wider candidate pool for hybrid re-ranking; the permission
+        # filter still runs in SQL before any ranking or limit.
+        candidate_limit = max(top_k * 5, top_k)
         with self._connect() as conn:
             if is_admin:
                 rows = conn.execute(
                     "SELECT id, document_id, filename, department, section,"
                     " page, text, 1 - (embedding <=> %s::vector) AS score"
                     " FROM chunks ORDER BY embedding <=> %s::vector LIMIT %s",
-                    (vector, vector, top_k),
+                    (vector, vector, candidate_limit),
                 ).fetchall()
             else:
                 # Permission filter first, ranking second, limit last.
@@ -133,7 +139,7 @@ class PostgresRepository:
                     " page, text, 1 - (embedding <=> %s::vector) AS score"
                     " FROM chunks WHERE department = ANY(%s)"
                     " ORDER BY embedding <=> %s::vector LIMIT %s",
-                    (vector, departments, vector, top_k),
+                    (vector, departments, vector, candidate_limit),
                 ).fetchall()
         results = []
         for row in rows:
@@ -142,7 +148,11 @@ class PostgresRepository:
                 department=row[3], section=row[4], page=row[5], text=row[6],
             )
             results.append(RetrievedChunk(chunk=chunk, score=float(row[7])))
-        return results
+        ranked = hybrid_rank(
+            results, query_text,
+            vector_weight=vector_weight, keyword_weight=keyword_weight,
+        )
+        return ranked[:top_k]
 
     def count_chunks(self) -> int:
         with self._connect() as conn:

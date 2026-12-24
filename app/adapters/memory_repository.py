@@ -8,6 +8,7 @@ through ranking, counts or citations.
 import math
 
 from app.domain.models import RetrievedChunk
+from app.services.ranking import hybrid_rank
 
 
 def cosine(left: list, right: list) -> float:
@@ -44,7 +45,9 @@ class MemoryRepository:
             if is_admin or document.department in departments
         ]
 
-    def search(self, query_embedding, departments, is_admin, top_k) -> list:
+    def search(self, query_embedding, departments, is_admin, top_k,
+               query_text="", vector_weight=0.65,
+               keyword_weight=0.35) -> list:
         allowed = [
             chunk
             for chunk in self.chunks
@@ -54,8 +57,11 @@ class MemoryRepository:
             RetrievedChunk(chunk=chunk, score=cosine(query_embedding, chunk.embedding))
             for chunk in allowed
         ]
-        scored.sort(key=lambda item: item.score, reverse=True)
-        return scored[:top_k]
+        ranked = hybrid_rank(
+            scored, query_text,
+            vector_weight=vector_weight, keyword_weight=keyword_weight,
+        )
+        return ranked[:top_k]
 
     def count_chunks(self) -> int:
         return len(self.chunks)

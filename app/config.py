@@ -29,6 +29,10 @@ class Settings:
     # answerable questions scored >= 0.359, refusal cases <= 0.224.
     # Recalibrate when switching to a real embedding model.
     similarity_threshold: float = 0.30
+    # Hybrid ranking weights: BM25 re-orders candidates, cosine stays
+    # the refusal gate. See app/services/ranking.py.
+    hybrid_vector_weight: float = 0.65
+    hybrid_keyword_weight: float = 0.35
     embedding_dim: int = 768
 
     @property
